@@ -8,6 +8,7 @@
     "dev": "vite --host 127.0.0.1 --port 5173",
     "preview": "vite preview --host 127.0.0.1 --port 4173",
     "typecheck": "tsc --noEmit",
+    "qa:browser:deterministic": "node scripts/run-deterministic-browser-qa.mjs",
     "deploy:cloudflare": "npm run build && npx wrangler pages deploy dist --project-name edgekit-demo-ecommerce --branch main --commit-dirty=true"
   },
   "dependencies": {
