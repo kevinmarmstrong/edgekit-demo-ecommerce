@@ -166,3 +166,36 @@ dd {
     position: static;
   }
 }
+
+
+.evidence-panel {
+  border: 1px solid #dce7e2;
+  border-radius: 8px;
+  background: #ffffff;
+  padding: 16px;
+}
+
+.evidence-panel p {
+  margin: 0 0 10px;
+  color: #5f6f69;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.evidence-panel code {
+  color: #145f45;
+  font-weight: 800;
+}
+
+.evidence-panel pre {
+  max-height: 220px;
+  overflow: auto;
+  margin: 0;
+  padding: 10px;
+  border-radius: 6px;
+  background: #f5faf8;
+  color: #18352b;
+  font-size: 11px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+}

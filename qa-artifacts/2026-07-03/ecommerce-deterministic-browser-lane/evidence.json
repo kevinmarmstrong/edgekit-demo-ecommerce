@@ -1,0 +1,416 @@
+{
+  "generatedAt": "2026-07-03T07:23:24.031Z",
+  "chromePath": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "chromeFlags": [
+    "--headless=new",
+    "--remote-debugging-port=0",
+    "--no-first-run",
+    "--no-default-browser-check",
+    "--disable-background-networking"
+  ],
+  "baseUrl": "http://127.0.0.1:5173/?agentMode=scripted",
+  "surfaceEvidence": {
+    "title": "edgekit ecommerce demo",
+    "hasDeterministicPanel": true,
+    "hasTelemetryPanel": true,
+    "hasAuditPanel": true,
+    "initialSummary": "Mode: deterministic scripted lane (?agentMode=scripted)\nTelemetry events: none yet\nAudit entries: 0\nCart: No items yet",
+    "url": "http://127.0.0.1:5173/?agentMode=scripted",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/149.0.0.0 Safari/537.36"
+  },
+  "sidecarFlow": {
+    "awaiting": "Northstar Running Co.\n\nFind the right shoe without opening a filter drawer.\n\nThis storefront exposes existing product and cart functions as agent tools. The sidecar runs in the browser and asks before it changes cart state.\n\nNi\nNike Air Zoom Pegasus\n\nDaily road trainer\n\nPrice\n$89.99\nSizes\n9, 10, 10.5, 11\nColor\nVolt / Black\nNe\nNew Balance Fresh Foam\n\nSoft neutral cushion\n\nPrice\n$74.99\nSizes\n10, 10.5, 11, 12\nColor\nSea Salt\nBr\nBrooks Ghost 16\n\nStable everyday miles\n\nPrice\n$94.99\nSizes\n9.5, 10, 10.5\nColor\nBlue / Lime\nAd\nAdidas Ultraboost Light\n\nResponsive long runs\n\nPrice\n$119.99\nSizes\n9, 10, 11\nColor\nCloud White\nNi\nNike Dunk Low\n\nStreetwear\n\nPrice\n$64.99\nSizes\n9, 10, 11\nColor\nWhite / Black\nCART\nNo items yet\nDETERMINISTIC LANE\n\nUse ?agentMode=scripted for a no-model browser proof of search, approval, and host-owned cart mutation.\n\nMode: deterministic scripted lane (?agentMode=scripted)\nTelemetry events: search.completed -> approval.requested\nAudit entries: 2\nCart: No items yet\nTELEMETRY\n[\n  {\n    \"type\": \"search.completed\",\n    \"mode\": \"deterministic-scripted-browser\",\n    \"source\": \"edge-chat-tool\",\n    \"toolName\": \"searchProducts\",\n    \"query\": \"nike air zoom pegasus\",\n    \"maxPrice\": 100,\n    \"size\": \"10\",\n    \"resultCount\": 1,\n    \"strategy\": \"strict\",\n    \"resultIds\": [\n      \"pegasus\"\n    ],\n    \"sequence\": 1,\n    \"timestamp\": \"2026-07-03T07:23:21.647Z\"\n  },\n  {\n    \"type\": \"approval.requested\",\n    \"mode\": \"approval-gate\",\n    \"source\": \"scripted-stream\",\n    \"approvalId\": \"approval-add-to-cart\",\n    \"toolName\": \"addToCart\",\n    \"productId\": \"pegasus\",\n    \"size\": \"10\",\n    \"status\": \"pending\",\n    \"sequence\": 3,\n    \"timestamp\": \"2026-07-03T07:23:22.042Z\"\n  }\n]\nAUDIT\n[\n  {\n    \"action\": \"catalog-search\",\n    \"mode\": \"deterministic-scripted-browser\",\n    \"source\": \"edge-chat-tool\",\n    \"toolName\": \"searchProducts\",\n    \"input\": {\n      \"query\": \"nike air zoom pegasus\",\n      \"maxPrice\": 100,\n      \"size\": \"10\"\n    },\n    \"resultCount\": 1,\n    \"sequence\": 2,\n    \"timestamp\": \"2026-07-03T07:23:21.687Z\"\n  },\n  {\n    \"action\": \"approval-requested\",\n    \"mode\": \"approval-gate\",\n    \"source\": \"scripted-stream\",\n    \"approvalId\": \"approval-add-to-cart\",\n    \"toolCall\": {\n      \"type\": \"tool-call\",\n      \"toolCallId\": \"tool-add-to-cart\",\n      \"toolName\": \"addToCart\",\n      \"input\": {\n        \"productId\": \"pegasus\",\n        \"quantity\": 1,\n        \"size\": \"10\"\n      }\n    },\n    \"status\": \"pending\",\n    \"sequence\": 4,\n    \"timestamp\": \"2026-07-03T07:23:22.107Z\"\n  }\n]\n\n      \n        \n          \n            edgekit agent\n            Browser-native agent with tool calling\n          \n          Waiting for approval\n        \n        \n          Ready. Ask for product help and the agent will use registered tools.Find Nike Air Zoom Pegasus in size 10 under $100, explain the match, and add it to cart only after approval.I found Nike Air Zoom Pegasus. Approval is required before adding it to your cart.\n          \n          \n                Approve addToCart?\n                {\"productId\":\"pegasus\",\"quantity\":1,\"size\":\"10\"}\n                \n                  \n                    Approve\n                  \n                  \n                    Reject\n                  \n                \n              \n          \n          \n        \n          Add Nike Air Zoom Pegasus to cart\n          $89.99. Available sizes: 9, 10, 10.5, 11. Color: Volt / Black. Choose a size and add it directly from the sidecar.\n        \n        \n      Size\n      \n            \n                9\n              \n                10\n              \n                10.5\n              \n                11\n              \n          \n    \n        \n          \n            Add Nike Air Zoom Pegasus to cart\n          \n        \n      \n        \n        \n          \n          Send\n        \n      \n    ",
+    "approvalPayload": "{\"productId\":\"pegasus\",\"quantity\":1,\"size\":\"10\"}",
+    "cartBefore": "No items yet",
+    "cartAfter": "1x Nike Air Zoom Pegasus (size 10)",
+    "pageText": "Northstar Running Co.\n\nFind the right shoe without opening a filter drawer.\n\nThis storefront exposes existing product and cart functions as agent tools. The sidecar runs in the browser and asks before it changes cart state.\n\nNi\nNike Air Zoom Pegasus\n\nDaily road trainer\n\nPrice\n$89.99\nSizes\n9, 10, 10.5, 11\nColor\nVolt / Black\nNe\nNew Balance Fresh Foam\n\nSoft neutral cushion\n\nPrice\n$74.99\nSizes\n10, 10.5, 11, 12\nColor\nSea Salt\nBr\nBrooks Ghost 16\n\nStable everyday miles\n\nPrice\n$94.99\nSizes\n9.5, 10, 10.5\nColor\nBlue / Lime\nAd\nAdidas Ultraboost Light\n\nResponsive long runs\n\nPrice\n$119.99\nSizes\n9, 10, 11\nColor\nCloud White\nNi\nNike Dunk Low\n\nStreetwear\n\nPrice\n$64.99\nSizes\n9, 10, 11\nColor\nWhite / Black\nCART\n1x Nike Air Zoom Pegasus (size 10)\nDETERMINISTIC LANE\n\nUse ?agentMode=scripted for a no-model browser proof of search, approval, and host-owned cart mutation.\n\nMode: deterministic scripted lane (?agentMode=scripted)\nTelemetry events: search.completed -> approval.requested -> approval.approved -> mutation.started -> mutation.completed -> cart.outcome\nAudit entries: 5\nCart: 1x Nike Air Zoom Pegasus (size 10)\nTELEMETRY\n[\n  {\n    \"type\": \"search.completed\",\n    \"mode\": \"deterministic-scripted-browser\",\n    \"source\": \"edge-chat-tool\",\n    \"toolName\": \"searchProducts\",\n    \"query\": \"nike air zoom pegasus\",\n    \"maxPrice\": 100,\n    \"size\": \"10\",\n    \"resultCount\": 1,\n    \"strategy\": \"strict\",\n    \"resultIds\": [\n      \"pegasus\"\n    ],\n    \"sequence\": 1,\n    \"timestamp\": \"2026-07-03T07:23:21.647Z\"\n  },\n  {\n    \"type\": \"approval.requested\",\n    \"mode\": \"approval-gate\",\n    \"source\": \"scripted-stream\",\n    \"approvalId\": \"approval-add-to-cart\",\n    \"toolName\": \"addToCart\",\n    \"productId\": \"pegasus\",\n    \"size\": \"10\",\n    \"status\": \"pending\",\n    \"sequence\": 3,\n    \"timestamp\": \"2026-07-03T07:23:22.042Z\"\n  },\n  {\n    \"type\": \"approval.approved\",\n    \"mode\": \"approval-gate\",\n    \"source\": \"scripted-stream\",\n    \"approvalId\": \"approval-add-to-cart\",\n    \"toolName\": \"addToCart\",\n    \"productId\": \"pegasus\",\n    \"status\": \"approved\",\n    \"sequence\": 5,\n    \"timestamp\": \"2026-07-03T07:23:23.123Z\"\n  },\n  {\n    \"type\": \"mutation.started\",\n    \"mode\": \"host-owned-cart-mutation\",\n    \"source\": \"edge-chat-tool\",\n    \"toolName\": \"addToCart\",\n    \"productId\": \"pegasus\",\n    \"quantity\": 1,\n    \"size\": \"10\",\n    \"sequence\": 7,\n    \"timestamp\": \"2026-07-03T07:23:23.182Z\"\n  },\n  {\n    \"type\": \"mutation.completed\",\n    \"mode\": \"host-owned-cart-mutation\",\n    \"source\": \"edge-chat-tool\",\n    \"toolName\": \"addToCart\",\n    \"outcome\": \"success\",\n    \"productId\": \"pegasus\",\n    \"cartState\": \"1x Nike Air Zoom Pegasus (size 10)\",\n    \"sequence\": 9,\n    \"timestamp\": \"2026-07-03T07:23:23.188Z\"\n  },\n  {\n    \"type\": \"cart.outcome\",\n    \"mode\": \"host-owned-cart-state\",\n    \"source\": \"edge-chat-tool\",\n    \"itemCount\": 1,\n    \"cartState\": \"1x Nike Air Zoom Pegasus (size 10)\",\n    \"sequence\": 10,\n    \"timestamp\": \"2026-07-03T07:23:23.191Z\"\n  }\n]\nAUDIT\n[\n  {\n    \"action\": \"catalog-search\",\n    \"mode\": \"deterministic-scripted-browser\",\n    \"source\": \"edge-chat-tool\",\n    \"toolName\": \"searchProducts\",\n    \"input\": {\n      \"query\": \"nike air zoom pegasus\",\n      \"maxPrice\": 100,\n      \"size\": \"10\"\n    },\n    \"resultCount\": 1,\n    \"sequence\": 2,\n    \"timestamp\": \"2026-07-03T07:23:21.687Z\"\n  },\n  {\n    \"action\": \"approval-requested\",\n    \"mode\": \"approval-gate\",\n    \"source\": \"scripted-stream\",\n    \"approvalId\": \"approval-add-to-cart\",\n    \"toolCall\": {\n      \"type\": \"tool-call\",\n      \"toolCallId\": \"tool-add-to-cart\",\n      \"toolName\": \"addToCart\",\n      \"input\": {\n        \"productId\": \"pegasus\",\n        \"quantity\": 1,\n        \"size\": \"10\"\n      }\n    },\n    \"status\": \"pending\",\n    \"sequence\": 4,\n    \"timestamp\": \"2026-07-03T07:23:22.107Z\"\n  },\n  {\n    \"action\": \"approval-approved\",\n    \"mode\": \"approval-gate\",\n    \"source\": \"scripted-stream\",\n    \"approvalId\": \"approval-add-to-cart\",\n    \"toolCall\": {\n      \"type\": \"tool-call\",\n      \"toolCallId\": \"tool-add-to-cart\",\n      \"toolName\": \"addToCart\",\n      \"input\": {\n        \"productId\": \"pegasus\",\n        \"quantity\": 1,\n        \"size\": \"10\"\n      }\n    },\n    \"status\": \"approved\",\n    \"sequence\": 6,\n    \"timestamp\": \"2026-07-03T07:23:23.145Z\"\n  },\n  {\n    \"action\": \"cart-mutation-started\",\n    \"mode\": \"host-owned-cart-mutation\",\n    \"source\": \"edge-chat-tool\",\n    \"toolName\": \"addToCart\",\n    \"input\": {\n      \"productId\": \"pegasus\",\n      \"quantity\": 1,\n      \"size\": \"10\"\n    },\n    \"sequence\": 8,\n    \"timestamp\": \"2026-07-03T07:23:23.182Z\"\n  },\n  {\n    \"action\": \"cart-mutation-completed\",\n    \"mode\": \"host-owned-cart-mutation\",\n    \"source\": \"edge-chat-tool\",\n    \"toolName\": \"addToCart\",\n    \"output\": {\n      \"success\": true,\n      \"product\": \"Nike Air Zoom Pegasus\",\n      \"quantity\": 1,\n      \"size\": \"10\",\n      \"cartState\": \"1x Nike Air Zoom Pegasus (size 10)\"\n    },\n    \"sequence\": 11,\n    \"timestamp\": \"2026-07-03T07:23:23.195Z\"\n  }\n]\n\n      \n        \n          \n            edgekit agent\n            Browser-native agent with tool calling\n          \n          Completed addToCart\n        \n        \n          Ready. Ask for product help and the agent will use registered tools.Find Nike Air Zoom Pegasus in size 10 under $100, explain the match, and add it to cart only after approval.I found Nike Air Zoom Pegasus. Approval is required before adding it to your cart.Approved addToCart. Continuing.Added Nike Air Zoom Pegasus to your cart (size 10).\n          \n          \n          \n          \n        \n          Add Nike Air Zoom Pegasus to cart\n          $89.99. Available sizes: 9, 10, 10.5, 11. Color: Volt / Black. Choose a size and add it directly from the sidecar.\n        \n        \n      Size\n      \n            \n                9\n              \n                10\n              \n                10.5\n              \n                11\n              \n          \n    \n        \n          \n            Add Nike Air Zoom Pegasus to cart\n          \n        \n      \n        \n        \n          \n          Send\n        \n      \n    "
+  },
+  "flowEvidence": {
+    "telemetry": [
+      {
+        "type": "search.completed",
+        "mode": "deterministic-scripted-browser",
+        "source": "qa-harness-approved",
+        "toolName": "searchProducts",
+        "query": "nike air zoom pegasus",
+        "maxPrice": 100,
+        "size": "10",
+        "resultCount": 1,
+        "strategy": "strict",
+        "resultIds": [
+          "pegasus"
+        ],
+        "sequence": 1,
+        "timestamp": "2026-07-03T07:23:23.647Z"
+      },
+      {
+        "type": "approval.requested",
+        "mode": "approval-gate",
+        "source": "qa-harness-approved",
+        "approvalId": "approval-add-to-cart",
+        "toolName": "addToCart",
+        "productId": "pegasus",
+        "size": "10",
+        "status": "pending",
+        "sequence": 3,
+        "timestamp": "2026-07-03T07:23:23.651Z"
+      },
+      {
+        "type": "approval.approved",
+        "mode": "approval-gate",
+        "source": "qa-harness-approved",
+        "approvalId": "approval-add-to-cart",
+        "toolName": "addToCart",
+        "productId": "pegasus",
+        "status": "approved",
+        "sequence": 5,
+        "timestamp": "2026-07-03T07:23:23.651Z"
+      },
+      {
+        "type": "mutation.started",
+        "mode": "host-owned-cart-mutation",
+        "source": "qa-harness-approved",
+        "toolName": "addToCart",
+        "productId": "pegasus",
+        "quantity": 1,
+        "size": "10",
+        "sequence": 7,
+        "timestamp": "2026-07-03T07:23:23.651Z"
+      },
+      {
+        "type": "mutation.completed",
+        "mode": "host-owned-cart-mutation",
+        "source": "qa-harness-approved",
+        "toolName": "addToCart",
+        "outcome": "success",
+        "productId": "pegasus",
+        "cartState": "1x Nike Air Zoom Pegasus (size 10)",
+        "sequence": 9,
+        "timestamp": "2026-07-03T07:23:23.658Z"
+      },
+      {
+        "type": "cart.outcome",
+        "mode": "host-owned-cart-state",
+        "source": "qa-harness-approved",
+        "itemCount": 1,
+        "cartState": "1x Nike Air Zoom Pegasus (size 10)",
+        "sequence": 10,
+        "timestamp": "2026-07-03T07:23:23.659Z"
+      },
+      {
+        "type": "search.completed",
+        "mode": "deterministic-scripted-browser",
+        "source": "qa-harness-rejected",
+        "toolName": "searchProducts",
+        "query": "nike dunk",
+        "size": "10",
+        "resultCount": 1,
+        "strategy": "strict",
+        "resultIds": [
+          "dunk"
+        ],
+        "sequence": 12,
+        "timestamp": "2026-07-03T07:23:23.681Z"
+      },
+      {
+        "type": "approval.requested",
+        "mode": "approval-gate",
+        "source": "qa-harness-rejected",
+        "approvalId": "approval-add-to-cart",
+        "toolName": "addToCart",
+        "productId": "dunk",
+        "size": "10",
+        "status": "pending",
+        "sequence": 14,
+        "timestamp": "2026-07-03T07:23:23.689Z"
+      },
+      {
+        "type": "approval.rejected",
+        "mode": "approval-gate",
+        "source": "qa-harness-rejected",
+        "approvalId": "approval-add-to-cart",
+        "toolName": "addToCart",
+        "productId": "dunk",
+        "status": "rejected",
+        "sequence": 16,
+        "timestamp": "2026-07-03T07:23:23.698Z"
+      },
+      {
+        "type": "cart.outcome",
+        "mode": "host-owned-cart-state",
+        "source": "qa-harness-rejected",
+        "itemCount": 1,
+        "cartState": "1x Nike Air Zoom Pegasus (size 10)",
+        "outcome": "unchanged-after-rejection",
+        "sequence": 18,
+        "timestamp": "2026-07-03T07:23:23.702Z"
+      }
+    ],
+    "auditEntries": [
+      {
+        "action": "catalog-search",
+        "mode": "deterministic-scripted-browser",
+        "source": "qa-harness-approved",
+        "toolName": "searchProducts",
+        "input": {
+          "query": "nike air zoom pegasus",
+          "maxPrice": 100,
+          "size": "10"
+        },
+        "resultCount": 1,
+        "sequence": 2,
+        "timestamp": "2026-07-03T07:23:23.650Z"
+      },
+      {
+        "action": "approval-requested",
+        "mode": "approval-gate",
+        "source": "qa-harness-approved",
+        "approvalId": "approval-add-to-cart",
+        "toolCall": {
+          "type": "tool-call",
+          "toolCallId": "qa-tool-add-to-cart-approved",
+          "toolName": "addToCart",
+          "input": {
+            "productId": "pegasus",
+            "quantity": 1,
+            "size": "10"
+          }
+        },
+        "status": "pending",
+        "sequence": 4,
+        "timestamp": "2026-07-03T07:23:23.651Z"
+      },
+      {
+        "action": "approval-approved",
+        "mode": "approval-gate",
+        "source": "qa-harness-approved",
+        "approvalId": "approval-add-to-cart",
+        "toolCall": {
+          "type": "tool-call",
+          "toolCallId": "qa-tool-add-to-cart-approved",
+          "toolName": "addToCart",
+          "input": {
+            "productId": "pegasus",
+            "quantity": 1,
+            "size": "10"
+          }
+        },
+        "status": "approved",
+        "sequence": 6,
+        "timestamp": "2026-07-03T07:23:23.651Z"
+      },
+      {
+        "action": "cart-mutation-started",
+        "mode": "host-owned-cart-mutation",
+        "source": "qa-harness-approved",
+        "toolName": "addToCart",
+        "input": {
+          "productId": "pegasus",
+          "quantity": 1,
+          "size": "10"
+        },
+        "sequence": 8,
+        "timestamp": "2026-07-03T07:23:23.652Z"
+      },
+      {
+        "action": "cart-mutation-completed",
+        "mode": "host-owned-cart-mutation",
+        "source": "qa-harness-approved",
+        "toolName": "addToCart",
+        "output": {
+          "success": true,
+          "product": "Nike Air Zoom Pegasus",
+          "quantity": 1,
+          "size": "10",
+          "cartState": "1x Nike Air Zoom Pegasus (size 10)"
+        },
+        "sequence": 11,
+        "timestamp": "2026-07-03T07:23:23.660Z"
+      },
+      {
+        "action": "catalog-search",
+        "mode": "deterministic-scripted-browser",
+        "source": "qa-harness-rejected",
+        "toolName": "searchProducts",
+        "input": {
+          "query": "nike dunk",
+          "size": "10"
+        },
+        "resultCount": 1,
+        "sequence": 13,
+        "timestamp": "2026-07-03T07:23:23.687Z"
+      },
+      {
+        "action": "approval-requested",
+        "mode": "approval-gate",
+        "source": "qa-harness-rejected",
+        "approvalId": "approval-add-to-cart",
+        "toolCall": {
+          "type": "tool-call",
+          "toolCallId": "qa-tool-add-to-cart-rejected",
+          "toolName": "addToCart",
+          "input": {
+            "productId": "dunk",
+            "quantity": 1,
+            "size": "10"
+          }
+        },
+        "status": "pending",
+        "sequence": 15,
+        "timestamp": "2026-07-03T07:23:23.690Z"
+      },
+      {
+        "action": "approval-rejected",
+        "mode": "approval-gate",
+        "source": "qa-harness-rejected",
+        "approvalId": "approval-add-to-cart",
+        "toolCall": {
+          "type": "tool-call",
+          "toolCallId": "qa-tool-add-to-cart-rejected",
+          "toolName": "addToCart",
+          "input": {
+            "productId": "dunk",
+            "quantity": 1,
+            "size": "10"
+          }
+        },
+        "status": "rejected",
+        "sequence": 17,
+        "timestamp": "2026-07-03T07:23:23.702Z"
+      }
+    ],
+    "cart": [
+      {
+        "productId": "pegasus",
+        "quantity": 1,
+        "size": "10"
+      }
+    ],
+    "cartState": "1x Nike Air Zoom Pegasus (size 10)"
+  },
+  "consoleMessages": [
+    {
+      "type": "debug",
+      "args": [
+        {
+          "type": "string",
+          "value": "[vite] connecting..."
+        }
+      ],
+      "executionContextId": 1,
+      "timestamp": 1783063398035.791,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "",
+            "scriptId": "5",
+            "url": "http://127.0.0.1:5173/@vite/client",
+            "lineNumber": 850,
+            "columnNumber": 8
+          }
+        ]
+      }
+    },
+    {
+      "type": "warning",
+      "args": [
+        {
+          "type": "string",
+          "value": "Lit is in dev mode. Not recommended for production! See https://lit.dev/msg/dev-mode for more information."
+        }
+      ],
+      "executionContextId": 1,
+      "timestamp": 1783063399646.54,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "issueWarning$2",
+            "scriptId": "7",
+            "url": "http://127.0.0.1:5173/node_modules/.vite/deps/@kevinmarmstrong_edgekit-ui.js?v=921431dc",
+            "lineNumber": 122,
+            "columnNumber": 10
+          },
+          {
+            "functionName": "",
+            "scriptId": "7",
+            "url": "http://127.0.0.1:5173/node_modules/.vite/deps/@kevinmarmstrong_edgekit-ui.js?v=921431dc",
+            "lineNumber": 127,
+            "columnNumber": 1
+          }
+        ]
+      }
+    },
+    {
+      "type": "debug",
+      "args": [
+        {
+          "type": "string",
+          "value": "[vite] connected."
+        }
+      ],
+      "executionContextId": 1,
+      "timestamp": 1783063400659.03,
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "handleMessage",
+            "scriptId": "5",
+            "url": "http://127.0.0.1:5173/@vite/client",
+            "lineNumber": 954,
+            "columnNumber": 11
+          },
+          {
+            "functionName": "",
+            "scriptId": "5",
+            "url": "http://127.0.0.1:5173/@vite/client",
+            "lineNumber": 451,
+            "columnNumber": 41
+          },
+          {
+            "functionName": "dequeue",
+            "scriptId": "5",
+            "url": "http://127.0.0.1:5173/@vite/client",
+            "lineNumber": 473,
+            "columnNumber": 7
+          },
+          {
+            "functionName": "",
+            "scriptId": "5",
+            "url": "http://127.0.0.1:5173/@vite/client",
+            "lineNumber": 465,
+            "columnNumber": 8
+          },
+          {
+            "functionName": "enqueue",
+            "scriptId": "5",
+            "url": "http://127.0.0.1:5173/@vite/client",
+            "lineNumber": 459,
+            "columnNumber": 9
+          },
+          {
+            "functionName": "",
+            "scriptId": "5",
+            "url": "http://127.0.0.1:5173/@vite/client",
+            "lineNumber": 451,
+            "columnNumber": 27
+          },
+          {
+            "functionName": "onMessage",
+            "scriptId": "5",
+            "url": "http://127.0.0.1:5173/@vite/client",
+            "lineNumber": 293,
+            "columnNumber": 5
+          },
+          {
+            "functionName": "",
+            "scriptId": "5",
+            "url": "http://127.0.0.1:5173/@vite/client",
+            "lineNumber": 407,
+            "columnNumber": 4
+          }
+        ]
+      }
+    }
+  ],
+  "screenshotPath": "qa-artifacts/2026-07-03/ecommerce-deterministic-browser-lane/ecommerce-deterministic-lane.png"
+}

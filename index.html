@@ -32,6 +32,19 @@
           <div class="cart-title">Cart</div>
           <div id="cart-state">No items yet</div>
         </section>
+        <section class="evidence-panel" data-testid="deterministic-lane-panel">
+          <div class="cart-title">Deterministic lane</div>
+          <p>Use <code>?agentMode=scripted</code> for a no-model browser proof of search, approval, and host-owned cart mutation.</p>
+          <pre id="lane-summary">Waiting for workflow evidence.</pre>
+        </section>
+        <section class="evidence-panel" data-testid="telemetry-panel">
+          <div class="cart-title">Telemetry</div>
+          <pre id="telemetry-output">[]</pre>
+        </section>
+        <section class="evidence-panel" data-testid="audit-panel">
+          <div class="cart-title">Audit</div>
+          <pre id="audit-output">[]</pre>
+        </section>
       </aside>
     </main>
   </body>

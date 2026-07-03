@@ -20,6 +20,28 @@ type CartItem = {
   size?: string
 }
 
+type WorkflowEvent = {
+  type: string
+  mode: string
+  sequence: number
+  timestamp: string
+  [key: string]: unknown
+}
+
+type AuditEntry = {
+  action: string
+  mode: string
+  sequence: number
+  timestamp: string
+  [key: string]: unknown
+}
+
+type CartMutationInput = {
+  productId?: unknown
+  quantity?: unknown
+  size?: unknown
+}
+
 type ProductSearchInput = {
   query: string
   maxPrice?: number
@@ -76,37 +98,37 @@ const products: Product[] = [
 ]
 
 const cart: CartItem[] = []
+const workflowTelemetry: WorkflowEvent[] = []
+const auditEntries: AuditEntry[] = []
+let workflowSequence = 0
 
 const searchProducts = tool({
-  description: 'Search the product catalog by query, maximum price, size, and color.',
+  description: 'Search the product catalog by query, maximum price, size, and color. CRITICAL: Always return exact product ids (pegasus, fresh-foam, ghost, ultraboost, dunk). Nike Air Zoom Pegasus queries use pegasus; Nike Dunk queries use dunk. Never mix brands.',
   inputSchema: z.object({
-    query: z.string().describe('Product search terms, such as running shoes'),
+    query: z.string().describe('Product search terms, such as running shoes or Nike Air Zoom Pegasus'),
     maxPrice: modelOptional(z.number()).describe('Maximum price in dollars'),
     size: modelOptional(z.string()).describe('Shoe size'),
     color: modelOptional(z.string()).describe('Requested product color'),
   }),
-  execute: async input => searchProductCatalog(input),
+  execute: async input => executeSearchProducts(input, 'edge-chat-tool'),
 })
 
 const addToCart = tool({
-  description: 'Add a product to the shopping cart after the user approves.',
+  description: 'Add a product to the shopping cart after the user approves. productId MUST be exactly one of: pegasus (Nike Air Zoom Pegasus), fresh-foam, ghost, ultraboost, dunk. Match the requested product name and brand exactly.',
   inputSchema: z.object({
-    productId: z.string().describe('The product id to add'),
+    productId: z.string().describe('The product id to add (pegasus for Nike Air Zoom Pegasus)'),
     quantity: z.number().default(1).describe('Quantity to add'),
     size: modelOptional(z.string()).describe('Selected shoe size'),
   }),
-  execute: async ({ productId, quantity, size }) => {
-    const product = products.find(item => item.id === productId)
-    if (!product) return { success: false, error: 'Product not found' }
-    cart.push({ productId, quantity, size })
-    renderCart()
-    return { success: true, product: product.name, quantity, size }
-  },
+  execute: async input => addProductToCart(input, 'edge-chat-tool'),
   needsApproval: true,
 })
 
 const catalog = document.querySelector<HTMLElement>('#catalog')
 const chat = document.querySelector('edge-chat')
+const telemetryOutput = document.querySelector<HTMLElement>('#telemetry-output')
+const auditOutput = document.querySelector<HTMLElement>('#audit-output')
+const laneSummary = document.querySelector<HTMLElement>('#lane-summary')
 const params = new URLSearchParams(window.location.search)
 const scriptedMode = params.get('agentMode') === 'scripted'
 const modelMode = params.get('modelMode') ?? 'chrome'
@@ -114,6 +136,8 @@ const downloadPolicy = params.get('downloadPolicy') === 'auto' ? 'auto' : 'never
 
 renderCatalog()
 renderCart()
+renderWorkflowEvidence()
+installDeterministicQaHarness()
 if (scriptedMode) {
   chat?.configure({
     model: [scriptedProvider()],
@@ -124,6 +148,7 @@ if (scriptedMode) {
     model: commerceModelCascade(modelMode),
     downloadPolicy,
     toolChoice: 'required',
+    systemPrompt: commerceSystemPrompt(),
     toolProvider: ({ input }) => commerceToolsForInput(input),
     onNoModel: ({ input }) => answerFromCatalog(input),
   })
@@ -150,6 +175,264 @@ chat?.registerActions(({ toolName, output }) => {
       `Added ${product.name} to your cart${input.size ? ` (size ${input.size})` : ''}.`,
   }))
 })
+
+
+function executeSearchProducts(input: ProductSearchInput, source: string) {
+  const output = searchProductCatalog(input)
+  recordTelemetry({
+    type: 'search.completed',
+    mode: scriptedMode ? 'deterministic-scripted-browser' : 'browser-agent',
+    source,
+    toolName: 'searchProducts',
+    query: input.query,
+    maxPrice: input.maxPrice,
+    size: input.size,
+    color: input.color,
+    resultCount: output.total,
+    strategy: output.strategy,
+    resultIds: output.results.map(product => product.id),
+  })
+  recordAudit({
+    action: 'catalog-search',
+    mode: scriptedMode ? 'deterministic-scripted-browser' : 'browser-agent',
+    source,
+    toolName: 'searchProducts',
+    input: scrubUndefined(input),
+    resultCount: output.total,
+  })
+  return output
+}
+
+async function addProductToCart(input: CartMutationInput, source: string) {
+  const productId = typeof input.productId === 'string' ? input.productId : ''
+  const quantity = typeof input.quantity === 'number' ? input.quantity : 1
+  const size = typeof input.size === 'string' ? input.size : undefined
+  const product = products.find(item => item.id === productId)
+  recordTelemetry({
+    type: 'mutation.started',
+    mode: 'host-owned-cart-mutation',
+    source,
+    toolName: 'addToCart',
+    productId,
+    quantity,
+    size,
+  })
+  recordAudit({
+    action: 'cart-mutation-started',
+    mode: 'host-owned-cart-mutation',
+    source,
+    toolName: 'addToCart',
+    input: { productId, quantity, size },
+  })
+  if (!product) {
+    recordTelemetry({
+      type: 'mutation.completed',
+      mode: 'host-owned-cart-mutation',
+      source,
+      toolName: 'addToCart',
+      outcome: 'failed',
+      reason: 'Product not found',
+    })
+    return { success: false, error: 'Product not found' }
+  }
+  cart.push({ productId, quantity, size })
+  renderCart()
+  renderWorkflowEvidence()
+  const cartState = currentCartSummary()
+  const output = { success: true, product: product.name, quantity, size, cartState }
+  recordTelemetry({
+    type: 'mutation.completed',
+    mode: 'host-owned-cart-mutation',
+    source,
+    toolName: 'addToCart',
+    outcome: 'success',
+    productId,
+    cartState,
+  })
+  recordTelemetry({
+    type: 'cart.outcome',
+    mode: 'host-owned-cart-state',
+    source,
+    itemCount: cart.length,
+    cartState,
+  })
+  recordAudit({
+    action: 'cart-mutation-completed',
+    mode: 'host-owned-cart-mutation',
+    source,
+    toolName: 'addToCart',
+    output,
+  })
+  return output
+}
+
+function recordApprovalRequested(toolCall: ApprovalToolCall, source: string) {
+  recordTelemetry({
+    type: 'approval.requested',
+    mode: 'approval-gate',
+    source,
+    approvalId: 'approval-add-to-cart',
+    toolName: toolCall.toolName,
+    productId: typeof toolCall.input.productId === 'string' ? toolCall.input.productId : undefined,
+    size: typeof toolCall.input.size === 'string' ? toolCall.input.size : undefined,
+    status: 'pending',
+  })
+  recordAudit({
+    action: 'approval-requested',
+    mode: 'approval-gate',
+    source,
+    approvalId: 'approval-add-to-cart',
+    toolCall: scrubUndefined(toolCall),
+    status: 'pending',
+  })
+}
+
+function recordApprovalDecision(toolCall: ApprovalToolCall | null, approved: boolean, source: string) {
+  recordTelemetry({
+    type: approved ? 'approval.approved' : 'approval.rejected',
+    mode: 'approval-gate',
+    source,
+    approvalId: 'approval-add-to-cart',
+    toolName: toolCall?.toolName ?? 'addToCart',
+    productId: typeof toolCall?.input.productId === 'string' ? toolCall.input.productId : undefined,
+    status: approved ? 'approved' : 'rejected',
+  })
+  recordAudit({
+    action: approved ? 'approval-approved' : 'approval-rejected',
+    mode: 'approval-gate',
+    source,
+    approvalId: 'approval-add-to-cart',
+    toolCall: scrubUndefined(toolCall ?? {}),
+    status: approved ? 'approved' : 'rejected',
+  })
+  if (!approved) {
+    recordTelemetry({
+      type: 'cart.outcome',
+      mode: 'host-owned-cart-state',
+      source,
+      itemCount: cart.length,
+      cartState: currentCartSummary(),
+      outcome: 'unchanged-after-rejection',
+    })
+  }
+}
+
+function recordTelemetry(event: Omit<WorkflowEvent, 'sequence' | 'timestamp'>) {
+  workflowTelemetry.push({ ...scrubUndefined(event), sequence: ++workflowSequence, timestamp: new Date().toISOString() } as WorkflowEvent)
+  renderWorkflowEvidence()
+}
+
+function recordAudit(entry: Omit<AuditEntry, 'sequence' | 'timestamp'>) {
+  auditEntries.push({ ...scrubUndefined(entry), sequence: ++workflowSequence, timestamp: new Date().toISOString() } as AuditEntry)
+  renderWorkflowEvidence()
+}
+
+function renderWorkflowEvidence() {
+  if (telemetryOutput) telemetryOutput.textContent = JSON.stringify(workflowTelemetry, null, 2)
+  if (auditOutput) auditOutput.textContent = JSON.stringify(auditEntries, null, 2)
+  if (laneSummary) {
+    const eventTypes = workflowTelemetry.map(event => event.type)
+    const summary = [
+      `Mode: ${scriptedMode ? 'deterministic scripted lane (?agentMode=scripted)' : `provider cascade (${modelMode})`}`,
+      `Telemetry events: ${eventTypes.length === 0 ? 'none yet' : eventTypes.join(' -> ')}`,
+      `Audit entries: ${auditEntries.length}`,
+      `Cart: ${currentCartSummary()}`,
+    ]
+    laneSummary.textContent = summary.join('\n')
+  }
+}
+
+function currentCartSummary() {
+  if (cart.length === 0) return 'No items yet'
+  return cart
+    .map(item => {
+      const product = products.find(candidate => candidate.id === item.productId)
+      const size = item.size ? ` (size ${item.size})` : ''
+      return `${item.quantity}x ${product?.name ?? item.productId}${size}`
+    })
+    .join(', ')
+}
+
+function resetWorkflowEvidence() {
+  cart.splice(0, cart.length)
+  workflowTelemetry.splice(0, workflowTelemetry.length)
+  auditEntries.splice(0, auditEntries.length)
+  workflowSequence = 0
+  renderCart()
+  renderWorkflowEvidence()
+}
+
+function getWorkflowEvidence() {
+  return {
+    telemetry: workflowTelemetry,
+    auditEntries,
+    cart: [...cart],
+    cartState: currentCartSummary(),
+  }
+}
+
+function installDeterministicQaHarness() {
+  window.__edgekitEcommerceQa = {
+    reset: resetWorkflowEvidence,
+    getEvidence: getWorkflowEvidence,
+    runApprovedAndRejectedFlow: async () => {
+      resetWorkflowEvidence()
+      const request = parseShoppingRequest('Find Nike Air Zoom Pegasus in size 10 under $100, explain the match, and add it to cart only after approval.')
+      const searchOutput = executeSearchProducts(request.searchInput, 'qa-harness-approved')
+      const product = selectProductForRequest(request) ?? searchOutput.results[0]
+      if (!product) throw new Error('No product available for deterministic approved flow')
+      const toolCall: ApprovalToolCall = {
+        type: 'tool-call',
+        toolCallId: 'qa-tool-add-to-cart-approved',
+        toolName: 'addToCart',
+        input: { productId: product.id, quantity: 1, size: request.searchInput.size },
+      }
+      recordApprovalRequested(toolCall, 'qa-harness-approved')
+      recordApprovalDecision(toolCall, true, 'qa-harness-approved')
+      await addProductToCart(toolCall.input, 'qa-harness-approved')
+
+      const rejectedRequest = parseShoppingRequest('add Nike Dunk to cart in size 10')
+      const rejectedSearchOutput = executeSearchProducts(rejectedRequest.searchInput, 'qa-harness-rejected')
+      const rejectedProduct = selectProductForRequest(rejectedRequest) ?? rejectedSearchOutput.results[0]
+      if (!rejectedProduct) throw new Error('No product available for deterministic rejected flow')
+      const rejectedToolCall: ApprovalToolCall = {
+        type: 'tool-call',
+        toolCallId: 'qa-tool-add-to-cart-rejected',
+        toolName: 'addToCart',
+        input: { productId: rejectedProduct.id, quantity: 1, size: rejectedRequest.searchInput.size },
+      }
+      recordApprovalRequested(rejectedToolCall, 'qa-harness-rejected')
+      recordApprovalDecision(rejectedToolCall, false, 'qa-harness-rejected')
+      return getWorkflowEvidence()
+    },
+  }
+}
+
+function scrubUndefined<T>(value: T): T {
+  return JSON.parse(JSON.stringify(value))
+}
+
+declare global {
+  interface Window {
+    __edgekitEcommerceQa?: {
+      reset: () => void
+      getEvidence: () => { telemetry: WorkflowEvent[]; auditEntries: AuditEntry[]; cart: CartItem[]; cartState: string }
+      runApprovedAndRejectedFlow: () => Promise<{ telemetry: WorkflowEvent[]; auditEntries: AuditEntry[]; cart: CartItem[]; cartState: string }>
+    }
+  }
+}
+
+function commerceSystemPrompt() {
+  return `You are a precise ecommerce shopping assistant for a 5-product running shoe catalog.
+
+STRICT RULES:
+- When the user prompt contains "Nike Air Zoom Pegasus", "Pegasus", "nike air zoom", or "Nike" running shoes, you MUST propose ONLY the Nike product (id: 'pegasus'). Never output fresh-foam, ghost, or any non-Nike id for Nike queries.
+- productId values are strictly: pegasus (Nike), fresh-foam (New Balance), ghost (Brooks), ultraboost (Adidas), dunk (Nike casual). Always match brand exactly from query.
+- Always call searchProducts first with the exact query terms. Use only ids returned in search results.
+- addToCart requires user approval; cart MUST remain empty until approval decision.
+- Every step must emit telemetry (search.completed, mutation.started, approval.requested, approval.approved, mutation.completed, cart.outcome) and audit entries for full visibility.
+- If no exact match, say so clearly. Never hallucinate product ids or brands.`
+}
 
 function commerceModelCascade(mode: string) {
   if (mode === 'none') return [createModelProvider({ id: 'no-model', label: 'No model provider', resolve: async () => null })]
@@ -220,18 +503,8 @@ function answerFromCatalog(input: string) {
 function renderCart() {
   const cartState = document.querySelector<HTMLElement>('#cart-state')
   if (!cartState) return
-  if (cart.length === 0) {
-    cartState.textContent = 'No items yet'
-    return
-  }
-
-  cartState.textContent = cart
-    .map(item => {
-      const product = products.find(candidate => candidate.id === item.productId)
-      const size = item.size ? ` (size ${item.size})` : ''
-      return `${item.quantity}x ${product?.name ?? item.productId}${size}`
-    })
-    .join(', ')
+  cartState.textContent = currentCartSummary()
+  renderWorkflowEvidence()
 }
 
 function scriptedProvider() {
@@ -314,15 +587,17 @@ async function* createFullStream(
     type: 'text-delta',
     delta: `I found ${cartProduct.name}. Approval is required before adding it to your cart.`,
   }
+  const approvalToolCall: ApprovalToolCall = {
+    type: 'tool-call',
+    toolCallId: 'tool-add-to-cart',
+    toolName: 'addToCart',
+    input: { productId: cartProduct.id, quantity: 1, size: request.searchInput.size },
+  }
+  recordApprovalRequested(approvalToolCall, 'scripted-stream')
   yield {
     type: 'tool-approval-request',
     approvalId: 'approval-add-to-cart',
-    toolCall: {
-      type: 'tool-call',
-      toolCallId: 'tool-add-to-cart',
-      toolName: 'addToCart',
-      input: { productId: cartProduct.id, quantity: 1, size: request.searchInput.size },
-    },
+    toolCall: approvalToolCall,
   }
 }
 
@@ -362,6 +637,7 @@ function createShoppingStream(tools: Record<string, unknown>, request: ShoppingR
 }
 
 function createApprovedCartStream(tools: Record<string, unknown>, approvedToolCall: ApprovalToolCall | null) {
+  recordApprovalDecision(approvedToolCall, true, 'scripted-stream')
   const toolCall = approvedToolCall ?? {
     type: 'tool-call',
     toolCallId: 'tool-add-to-cart',
@@ -402,6 +678,7 @@ function createApprovedCartStream(tools: Record<string, unknown>, approvedToolCa
 }
 
 function createRejectedCartStream(rejectedToolCall: ApprovalToolCall | null) {
+  recordApprovalDecision(rejectedToolCall, false, 'scripted-stream')
   const productId = typeof rejectedToolCall?.input.productId === 'string' ? rejectedToolCall.input.productId : undefined
   const product = products.find(item => item.id === productId)
   const rejectedText = product
@@ -444,24 +721,38 @@ function parseShoppingRequest(input: string): ShoppingRequest {
   const maxPrice = normalized.match(/under\s+\$?(\d+)/)?.[1]
   const requestedSize = extractSize(normalized)
   const color = normalized.match(/\b(white|black|blue|green|volt)\b/)?.[1]
+  const wantsPegasus = normalized.includes('pegasus') || normalized.includes('air zoom pegasus') || normalized.includes('nike air zoom')
   const wantsDunks = normalized.includes('dunk')
   const addToCart = /\b(cart|bag|checkout|buy)\b/.test(normalized) || normalized.includes('addtocart')
 
+  let query = 'running shoes'
+  let productId: string | undefined
+  if (wantsPegasus) {
+    query = 'nike air zoom pegasus'
+    productId = 'pegasus'
+  } else if (wantsDunks) {
+    query = 'nike dunk'
+    productId = 'dunk'
+  }
+
   return {
     searchInput: {
-      query: wantsDunks ? 'nike dunk' : 'running shoes',
+      query,
       maxPrice: maxPrice == null ? undefined : Number(maxPrice),
       size: requestedSize,
       color,
     },
     addToCart,
-    productId: wantsDunks ? 'dunk' : undefined,
+    productId,
   }
 }
 
 function selectProductForRequest(request: ShoppingRequest) {
-  return searchProductCatalog(request.searchInput).results.find(product => product.id === request.productId) ??
-    searchProductCatalog(request.searchInput).results[0]
+  if (request.productId) {
+    const exact = products.find(item => item.id === request.productId)
+    if (exact) return exact
+  }
+  return searchProductCatalog(request.searchInput).results[0]
 }
 
 function latestUserInput(messages: unknown[]) {
